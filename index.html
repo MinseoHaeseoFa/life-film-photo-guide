@@ -19,6 +19,7 @@
     </a>
     <nav class="topnav">
       <a href="#cards">촬영 카드</a>
+      <a href="#series">인스타 36</a>
       <a href="#sources">출처 검증</a>
       <a href="#how">쓰는 법</a>
     </nav>
@@ -38,9 +39,10 @@
           <button class="btn btn--ghost" id="randomBtn" type="button">랜덤 한 컷 뽑기</button>
         </div>
         <dl class="stats">
-          <div><dt>실전 카드</dt><dd id="statCards">101</dd></div>
-          <div><dt>검증한 원문 링크</dt><dd id="statLinks" title="본문·캡션까지 확인한 고유 게시물 수(부분 확인 포함)">14</dd></div>
-          <div><dt>참고 링크</dt><dd id="statRefs" title="카드가 실제로 인용한 고유 주소 수">62</dd></div>
+          <div><dt>실전 카드</dt><dd id="statCards">118</dd></div>
+          <div><dt>인스타 시리즈</dt><dd id="statSeries" title="인스타 사진가 2인의 구도·빛 20 + 데이트 16 항목">36</dd></div>
+          <div><dt>검증한 원문 링크</dt><dd id="statLinks" title="본문·캡션까지 확인한 고유 게시물 수(부분 확인 포함)">15</dd></div>
+          <div><dt>참고 링크</dt><dd id="statRefs" title="카드가 실제로 인용한 고유 주소 수">64</dd></div>
         </dl>
       </div>
       <div class="hero__film" aria-hidden="true">
@@ -52,6 +54,14 @@
         <p class="filmstrip__caption">36 EXP · THE LIFE FILM</p>
       </div>
     </div>
+  </section>
+
+  <section class="section series" id="series">
+    <div class="section__head">
+      <h2>인스타 사진가 2인의 36가지</h2>
+      <p>원문 게시물의 번호 그대로 담았습니다. 번호를 누르면 그 기법 카드가 열립니다. 이미 앱에 있던 기법은 그 카드로 잇고, 없던 17가지는 새 카드로 만들었습니다.</p>
+    </div>
+    <div class="seriesGrid" id="seriesGrid"></div>
   </section>
 
   <section class="controls" id="controls" aria-label="상황 필터와 검색">
@@ -90,6 +100,10 @@
       <h2>지금 어떤 순간을 담고 싶으세요?</h2>
       <p>카드를 누르면 <b>Before ↔ After 뷰파인더</b>, 3단계, 체크리스트가 열립니다.</p>
     </div>
+    <div class="sectionfilter">
+      <span class="sectionfilter__label">인스타 시리즈</span>
+      <div class="seg seg--series" id="seriesFilter" role="group" aria-label="인스타 시리즈로 걸러 보기"></div>
+    </div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>
       <p>조건에 맞는 카드가 없습니다.</p>
@@ -111,7 +125,7 @@
   <section class="section sources" id="sources">
     <div class="section__head">
       <h2>출처 검증 노트</h2>
-      <p id="srcSummary">요청 링크 24건(고유 게시물 15건)을 직접 열어 확인했습니다. 확인된 것과 확인하지 못한 것, 이미 있어 제외한 중복을 나눠 적었습니다.</p>
+      <p id="srcSummary">요청 링크 26건(고유 게시물 16건)을 직접 열어 확인했습니다. 확인된 것과 확인하지 못한 것, 이미 있어 제외한 중복을 나눠 적었습니다.</p>
     </div>
     <div class="sourceGrid">
       <div class="sourceCard">
@@ -126,6 +140,7 @@
           <li><b>미드나잇 YouTube</b> — 갤럭시 은하수 촬영 (영상 내용 확인)</li>
           <li><b>@today.picker</b> Threads — 새 갤럭시 카메라 세팅 9단계 (본문 확인)</li>
           <li><b>@zzingoon_photo</b> — 여행지 16가지 구도 (캡션 확인)</li>
+          <li><b>@zzingoon_photo</b> — 데이트 사진 16가지 구도 (캡션 확인 · 2026-12-12 시리즈로 추가)</li>
         </ul>
       </div>
       <div class="sourceCard">
@@ -220,8 +235,11 @@
 
 <script src="data.js"></script>
 <script src="cards-more.js"></script>
+<script src="cards-series.js"></script>
 <script src="photos.js"></script>
 <script src="photos-more.js"></script>
+<script src="photos-series.js"></script>
+<script src="series.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

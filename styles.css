@@ -78,7 +78,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .btn--ghost{background:transparent;border-color:var(--line);color:var(--ink)}
 .btn--ghost:hover{background:rgba(30,27,22,.05)}
 .btn--small{padding:8px 14px;font-size:12.5px}
-.stats{display:flex;gap:28px;margin:0;padding-top:20px;border-top:1px solid var(--line-2)}
+.stats{display:flex;gap:28px;margin:0;padding-top:20px;border-top:1px solid var(--line-2);flex-wrap:wrap}
 .stats div{min-width:0}
 .stats dt{font-size:11px;letter-spacing:.06em;color:var(--muted)}
 .stats dd{margin:2px 0 0;font-family:var(--serif);font-size:24px;line-height:1.1}
@@ -116,10 +116,34 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .seg{display:flex;gap:4px;background:rgba(30,27,22,.05);padding:3px;border-radius:10px}
 .seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-size:12.5px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(30,27,22,.14);font-weight:600}
+.seg--series button[aria-pressed="true"]{box-shadow:0 1px 3px rgba(200,135,58,.35);color:#6f4310}
 .select{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
 .select select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12.5px;color:var(--ink)}
 .count{margin:0 0 0 auto;font-size:12.5px;color:var(--muted)}
 .count b{color:var(--ink);font-weight:600}
+
+/* ── 인스타 시리즈 ──────────────────────── */
+.series{padding-top:44px}
+.seriesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.seriesCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;min-width:0}
+.seriesCard__by{margin:0;font-size:11px;letter-spacing:.1em;color:var(--amber);font-weight:700;text-transform:none}
+.seriesCard__head h3{margin:6px 0 8px;font-family:var(--serif);font-size:clamp(17px,1.5vw,20px);font-weight:600;line-height:1.35;letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.seriesCard__n{font-family:var(--sans);font-size:11px;font-weight:700;color:#6f4310;background:rgba(200,135,58,.2);border-radius:999px;padding:1px 8px;line-height:1.6}
+.seriesCard__note{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
+.seriesCard__items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sitem{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:baseline;text-align:left;background:rgba(30,27,22,.022);border:1px solid var(--line-2);border-radius:9px;padding:7px 9px;transition:background .14s ease,border-color .14s ease,transform .14s ease;min-width:0}
+.sitem:hover,.sitem:focus-visible{background:rgba(200,135,58,.12);border-color:rgba(200,135,58,.45);transform:translateY(-1px)}
+.sitem__no{grid-row:1;font-family:var(--serif);font-size:12px;font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums}
+.sitem__name{grid-row:1;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.4;min-width:0}
+.sitem__hint{grid-row:2;grid-column:1/-1;font-size:11px;color:var(--muted);line-height:1.45}
+.sitem__dot{display:none}
+.sitem[data-state="kept"] .sitem__name{color:var(--ink-2)}
+.sitem[data-state="kept"] .sitem__no{color:var(--muted)}
+.seriesCard__foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line-2)}
+.seriesCard__stat{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn--small{text-decoration:none}
+.seriesCard__src{font-size:11.5px;color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(30,27,22,.25);text-underline-offset:3px;margin-left:auto;white-space:nowrap}
+.seriesCard__src:hover{color:var(--amber)}
 
 /* ── sections & grid ─────────────────── */
 .section{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:52px 24px 8px}
@@ -128,6 +152,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .section__head p{margin:0;color:var(--muted);font-size:14px}
 .section__head b{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.sectionfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 18px}
+.sectionfilter__label{font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;text-align:left;position:relative}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);border-color:rgba(200,135,58,.5)}
 .card__thumb{position:relative;aspect-ratio:4/3;background:#e6ddcb;overflow:hidden}
@@ -143,6 +169,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .thumb .hud__corner--br{right:7px;bottom:7px}
 .card__thumb::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(30,27,22,.08);pointer-events:none;z-index:1}
 .card__lens{position:absolute;z-index:2;left:32px;bottom:10px;background:rgba(15,14,12,.55);color:#f4ead6;font-size:9.5px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+/* 시리즈 리본 — 이 카드가 인스타 시리즈의 몇 번째인지 (제목 위 왼쪽) */
+.card__series{position:absolute;z-index:3;left:8px;top:8px;background:rgba(15,14,12,.62);color:#f6e7c8;font-size:9.5px;letter-spacing:.04em;padding:3px 8px;border-radius:999px;backdrop-filter:blur(6px);border:1px solid rgba(224,164,88,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card__fav{position:absolute;z-index:3;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(15,14,12,.45);color:rgba(255,255,255,.75);font-size:14px;display:grid;place-items:center;backdrop-filter:blur(4px);transition:background .15s,color .15s,transform .15s}
 .card__fav:hover{transform:scale(1.06)}
 .card__fav[aria-pressed="true"]{background:var(--gold);color:#2a1c0c}
@@ -151,6 +179,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .tag{background:rgba(200,135,58,.12);color:#8a5a1f;padding:2px 7px;border-radius:5px;font-weight:600;white-space:nowrap;line-height:1.45}
 .tag--match{background:rgba(200,135,58,.24);color:#6f4310;box-shadow:inset 0 0 0 1px rgba(200,135,58,.5)}
 .tag--sub{background:rgba(30,27,22,.055);color:var(--ink-2);font-weight:500}
+.tag--series{background:rgba(30,27,22,.08);color:var(--ink-2);font-weight:500;box-shadow:inset 0 0 0 1px rgba(200,135,58,.35)}
 .lens{background:rgba(30,27,22,.05);color:var(--ink-2);padding:2px 7px;border-radius:5px;font-weight:600;letter-spacing:.02em}
 .lvl{display:inline-flex;gap:2px;align-items:center}
 .lvl em{font-style:normal;margin-left:4px;font-size:10.5px}
@@ -324,6 +353,7 @@ td a{color:#8a5a1f}
 /* ── responsive ──────────────────────── */
 @media (max-width:1080px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seriesGrid{grid-template-columns:1fr}
   .hero__inner{grid-template-columns:1fr;gap:30px}
   .hero__film{order:-1;align-items:flex-start}
   .filmstrip{max-width:100%;transform:rotate(-.7deg)}
@@ -356,6 +386,13 @@ td a{color:#8a5a1f}
   .filterrow{gap:10px;padding-top:6px}
   .count{margin-left:auto;width:auto;order:9;padding-top:0}
   .section{padding:38px 16px 4px}
+  .series{padding-top:30px}
+  .seriesCard{padding:16px 14px 13px;gap:12px}
+  .seriesCard__items{gap:5px}
+  .sitem{padding:6px 7px;column-gap:6px}
+  .sitem__hint{font-size:10.5px}
+  .seriesCard__foot{gap:8px}
+  .seriesCard__src{margin-left:0}
   .grid{grid-template-columns:1fr;gap:16px}
   .card__thumb{aspect-ratio:4/3}
   .seg{flex:1 1 100%;justify-content:space-between}

@@ -7,6 +7,20 @@
   const LEVEL_TXT = { 1: '쉬움', 2: '보통', 3: '고급' };
   const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.id, c.label]));
 
+  /* ── 인스타 시리즈 색인 ────────────────
+     series.js 의 36개 항목을 카드 id 로 뒤집어 둡니다.
+     한 카드가 두 시리즈에 들어갈 수 있어 배열로 담습니다(예: 실루엣은 20가지 04 · 16가지 15). */
+  const SERIES_BY_ID = {};
+  const CARD_SERIES = {};
+  SERIES.forEach(s => {
+    SERIES_BY_ID[s.id] = s;
+    s.items.forEach(it => {
+      (CARD_SERIES[it.card] = CARD_SERIES[it.card] || [])
+        .push({ sid: s.id, short: s.short, tag: s.tag, no: it.no, name: it.name, state: it.state });
+    });
+  });
+  const SERIES_TOTAL = SERIES.reduce((n, s) => n + s.items.length, 0);
+
   const store = {
     get(k, fb) {
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
@@ -15,7 +29,7 @@
   };
 
   let state = {
-    cat: 'all', q: '', level: 'all', lens: 'all',
+    cat: 'all', q: '', level: 'all', lens: 'all', series: 'all',
     favOnly: false,
     favs: new Set(store.get('lifefilm:favs', [])),
     filtered: [],
@@ -51,6 +65,23 @@
       <span class="thumb__grid" aria-hidden="true"></span>
       ${CORNERS}
     </span>`;
+  }
+
+  /* 시리즈 리본 — 지금 시리즈를 고른 상태면 그 시리즈의 번호를 먼저 보여 줍니다. */
+  function seriesOf(card) {
+    const list = CARD_SERIES[card.id];
+    if (!list || !list.length) return null;
+    if (state.series !== 'all') {
+      const hit = list.find(x => x.sid === state.series);
+      if (hit) return hit;
+    }
+    return list[0];
+  }
+
+  function seriesRibbon(card) {
+    const s = seriesOf(card);
+    if (!s) return '';
+    return `<span class="card__series" title="${esc(SERIES_BY_ID[s.sid].name)} · ${s.no} ${esc(s.name)}">${esc(s.tag)} ${s.no}</span>`;
   }
 
   /* 모달 뷰파인더 스테이지 */
@@ -150,6 +181,25 @@
     });
   }
 
+  /* ── 인스타 시리즈 필터 ───────────────── */
+  function renderSeriesFilter() {
+    const wrap = $('#seriesFilter');
+    if (!wrap) return;
+    const items = [['all', '전체']].concat(SERIES.map(s => [s.id, s.short]));
+    wrap.innerHTML = items.map(([v, l]) => `<button type="button" data-series="${v}" aria-pressed="${v === state.series}">${l}</button>`).join('');
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      setSeries(b.dataset.series);
+      scrollToResults();
+    });
+  }
+
+  function setSeries(sid) {
+    state.series = SERIES_BY_ID[sid] ? sid : 'all';
+    $$('#seriesFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.series === state.series)));
+    renderGrid();
+  }
+
   function levelDots(n) {
     return `<span class="lvl" title="${LEVEL_TXT[n]}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}<em>${LEVEL_TXT[n]}</em></span>`;
   }
@@ -166,10 +216,69 @@
     }).join('');
   }
 
+  /* 시리즈 안내 — 원문 게시물의 번호 그대로 36항목을 보여 주고, 누르면 그 카드가 열립니다. */
+  const SERIES_STATE_TXT = { new: '새 카드', merged: '카드 보강', kept: '이미 있던 카드' };
+
+  function seriesTags(card) {
+    return (CARD_SERIES[card.id] || []).map(x =>
+      `<span class="tag tag--series" title="${esc(SERIES_BY_ID[x.sid].name)}">${esc(x.tag)} ${x.no} ${esc(x.name)}</span>`).join('');
+  }
+
+  function renderSeries() {
+    const wrap = $('#seriesGrid');
+    if (!wrap) return;
+    wrap.innerHTML = SERIES.map(s => {
+      const n = { new: 0, merged: 0, kept: 0 };
+      s.items.forEach(it => { n[it.state] = (n[it.state] || 0) + 1; });
+      const items = s.items.map(it => `
+        <button type="button" class="sitem" data-series-sid="${s.id}" data-card="${it.card}" data-state="${it.state}">
+          <span class="sitem__no">${it.no}</span>
+          <span class="sitem__name">${esc(it.name)}</span>
+          <span class="sitem__hint">${esc(it.hint)}</span>
+          <span class="sitem__dot" aria-hidden="true"></span>
+        </button>`).join('');
+      return `
+      <article class="seriesCard" aria-labelledby="se-${s.id}">
+        <header class="seriesCard__head">
+          <p class="seriesCard__by">${esc(s.by)}</p>
+          <h3 id="se-${s.id}">${esc(s.name)} <span class="seriesCard__n">${s.items.length}</span></h3>
+          <p class="seriesCard__note">${esc(s.note)}</p>
+        </header>
+        <div class="seriesCard__items">${items}</div>
+        <footer class="seriesCard__foot">
+          <button type="button" class="btn btn--ghost btn--small" data-series-open="${s.id}">이 ${s.items.length}가지를 카드로 보기</button>
+          <span class="seriesCard__stat">새 카드 ${n.new} · 보강 ${n.merged} · 이미 있던 카드 ${n.kept}</span>
+          <a class="seriesCard__src" href="${s.url}" target="_blank" rel="noopener noreferrer">원문 게시물 ↗</a>
+        </footer>
+      </article>`;
+    }).join('');
+
+    wrap.addEventListener('click', e => {
+      const item = e.target.closest('.sitem');
+      if (item) {
+        const card = CARDS.find(c => c.id === item.dataset.card);
+        if (!card) return;
+        setSeries(item.dataset.seriesSid);
+        openModal(card);
+        return;
+      }
+      const open = e.target.closest('[data-series-open]');
+      if (open) {
+        setSeries(open.dataset.seriesOpen);
+        scrollToResults();
+      }
+    });
+    $('#statSeries').textContent = SERIES_TOTAL;
+  }
+
   function renderGrid() {
     const q = state.q.trim().toLowerCase();
     let list = CARDS.filter(c => {
       if (state.cat !== 'all' && !c.cat.includes(state.cat)) return false;
+      if (state.series !== 'all') {
+        const mem = CARD_SERIES[c.id] || [];
+        if (!mem.some(x => x.sid === state.series)) return false;
+      }
       if (state.level !== 'all' && String(c.level) !== state.level) return false;
       if (state.lens !== 'all') {
         if (state.lens === '3x') { if (!c.lens.includes('3x') && !c.lens.includes('2x')) return false; }
@@ -177,7 +286,8 @@
       }
       if (state.favOnly && !state.favs.has(c.id)) return false;
       if (q) {
-        const hay = [c.title, c.tagline, c.principle, c.keywords, (c.steps || []).join(' '), c.cat.map(x => CAT_LABEL[x]).join(' ')].join(' ').toLowerCase();
+        const se = (CARD_SERIES[c.id] || []).map(x => x.tag + ' ' + x.no + ' ' + x.name).join(' ');
+        const hay = [c.title, c.tagline, c.principle, c.keywords, (c.steps || []).join(' '), c.cat.map(x => CAT_LABEL[x]).join(' '), se].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -191,6 +301,7 @@
       <article class="card" tabindex="0" role="button" data-id="${c.id}" aria-label="${esc(c.title)} — ${esc(c.tagline)}">
         <div class="card__thumb">
           ${thumbHTML(c)}
+          ${seriesRibbon(c)}
           <span class="card__lens">${m.exif[0]} · ${m.exif[3]}</span>
           <button type="button" class="card__fav" data-fav="${c.id}" aria-pressed="${state.favs.has(c.id)}" aria-label="스크랩">${state.favs.has(c.id) ? '★' : '☆'}</button>
         </div>
@@ -240,7 +351,7 @@
     $('#modal').hidden = false;
     document.body.style.overflow = 'hidden';
 
-    $('#mCat').innerHTML = catBadges(card) + `<span class="modal__lv">${LEVEL_TXT[card.level]}</span>`;
+    $('#mCat').innerHTML = catBadges(card) + seriesTags(card) + `<span class="modal__lv">${LEVEL_TXT[card.level]}</span>`;
     $('#mTitle').textContent = card.title;
     $('#mPrinciple').textContent = card.principle;
     $('#mBadges').innerHTML = card.badges.map(b => `<span class="mbadge"><b>${b.k}</b>${b.v}</span>`).join('');
@@ -358,7 +469,11 @@
     ['21', 'https://www.instagram.com/reel/DHL1L9fzqQG/', '인스타 릴스', 'dup', '중복 제외', '#8과 같은 주소 — @photofreak_guy 노을 카드로 이미 반영', 'sunset'],
     ['22', 'https://www.instagram.com/reel/DNKvPAozU3Y/', '인스타 릴스', 'dup', '중복 제외', '#10과 같은 주소 — @junnywhere 불꽃놀이 카드로 이미 반영', 'junny_fire'],
     ['23', 'https://www.instagram.com/reel/DIlyf8nzr4x/', '인스타 릴스', 'dup', '중복 제외', '#11과 같은 주소 — @junnywhere 소품 인물 카드로 이미 반영', 'junny_portrait'],
-    ['24', 'https://www.instagram.com/p/DfrFboQI2NC/', '인스타 포스트', 'ok', '확인(캡션)', '@zzingoon_photo — 여행지 16가지 구도(캡션의 소품·장소 팁을 카드로) → 카드 반영', 'zzingoon']
+    ['24', 'https://www.instagram.com/p/DfrFboQI2NC/', '인스타 포스트', 'ok', '확인(캡션)', '@zzingoon_photo — 여행지 16가지 구도(캡션의 소품·장소 팁을 카드로) → 카드 반영', 'zzingoon'],
+
+    /* 2026-12-12 추가 — 데이트 16가지 구도(다른 게시물)와 구도·빛 20가지 전 항목 */
+    ['25', 'https://www.instagram.com/p/DgHdaa4IE16/', '인스타 포스트', 'ok', '확인(캡션)', '@zzingoon_photo — 데이트 16가지 구도(창가 옆모습·뒤돌아보기·전신 여백 등) → 시리즈 16항목으로 반영', 'zzingoon_date'],
+    ['26', 'https://www.instagram.com/p/DfzggHxoyAu/', '인스타 포스트', 'dup', '중복 제외', '#1과 같은 주소 — @elanvital7 구도·빛 20가지를 이번에 20항목 전부 시리즈로 정리', 'elan']
   ];
 
   const POST_COUNT = new Set(LINK_ROWS.map(r => r[6])).size;
@@ -408,12 +523,13 @@
     $('#levelSelect').addEventListener('change', e => { state.level = e.target.value; renderGrid(); scrollToResults(); });
 
     $('#resetBtn').addEventListener('click', () => {
-      state.cat = 'all'; state.q = ''; state.level = 'all'; state.lens = 'all'; state.favOnly = false;
+      state.cat = 'all'; state.q = ''; state.level = 'all'; state.lens = 'all'; state.series = 'all'; state.favOnly = false;
       $('#searchInput').value = ''; $('#searchClear').hidden = true;
       $('#levelSelect').value = 'all';
       $('#favFilter').setAttribute('aria-pressed', 'false');
       $$('.chip').forEach(c => c.setAttribute('aria-selected', String(c.dataset.cat === 'all')));
       $$('#lensFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lens === 'all')));
+      $$('#seriesFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.series === 'all')));
       renderGrid();
       scrollToResults();
     });
@@ -478,6 +594,8 @@
 
   renderChips();
   renderLens();
+  renderSeriesFilter();
+  renderSeries();
   renderHero();
   renderSources();
   renderGrid();
